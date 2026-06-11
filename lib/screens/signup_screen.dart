@@ -18,16 +18,13 @@ class _SignupScreenState extends State<SignupScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
-  final _confirmPassCtrl = TextEditingController();
   bool _loading = false;
-  bool _obscure = true;
-  bool _obscureConfirm = true;
-  String? _error;
 
   Future<void> _signUp() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _loading = true; _error = null; });
+    setState(() => _loading = true);
 
     try {
       await context.read<AuthService>().signUp(
@@ -43,40 +40,19 @@ class _SignupScreenState extends State<SignupScreen> {
         );
       }
     } catch (e) {
-      setState(() => _error = _friendlyError(e.toString()));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Registration failed")));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  String _friendlyError(String raw) {
-    if (raw.contains('email-already-in-use')) return 'This email is already registered.';
-    if (raw.contains('invalid-email')) return 'Please enter a valid email address.';
-    if (raw.contains('weak-password')) return 'Password must be at least 6 characters.';
-    return 'Sign up failed. Please try again.';
-  }
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _emailCtrl.dispose();
-    _passCtrl.dispose();
-    _confirmPassCtrl.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: const BackButton(color: AppTheme.textDark),
-      ),
+      appBar: AppBar(leading: const BackButton()),
       body: SafeArea(
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8),
           child: Form(
             key: _formKey,
             child: Column(
@@ -89,117 +65,23 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 32),
-
-                if (_error != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppTheme.danger.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppTheme.danger.withOpacity(0.3)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.error_outline, color: AppTheme.danger, size: 18),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(_error!,
-                              style: const TextStyle(color: AppTheme.danger, fontSize: 13)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
-
-                CustomTextField(
-                  controller: _nameCtrl,
-                  label: 'Full Name',
-                  hint: 'John Doe',
-                  prefixIcon: Icons.person_outline,
-                  validator: (v) =>
-                      v == null || v.isEmpty ? 'Full name is required' : null,
-                ),
+                CustomTextField(controller: _nameCtrl, label: 'Full Name', hint: 'Enter your name', prefixIcon: Icons.person_outline),
                 const SizedBox(height: 16),
-                CustomTextField(
-                  controller: _emailCtrl,
-                  label: 'Email Address',
-                  hint: 'you@example.com',
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Icons.email_outlined,
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Email is required';
-                    if (!v.contains('@')) return 'Enter a valid email';
-                    return null;
-                  },
-                ),
+                CustomTextField(controller: _emailCtrl, label: 'Email Address', hint: 'you@example.com', prefixIcon: Icons.email_outlined),
                 const SizedBox(height: 16),
-                CustomTextField(
-                  controller: _passCtrl,
-                  label: 'Password',
-                  hint: 'Min. 6 characters',
-                  obscureText: _obscure,
-                  prefixIcon: Icons.lock_outline,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                      color: AppTheme.textMid,
-                    ),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Password is required';
-                    if (v.length < 6) return 'Password must be at least 6 characters';
-                    return null;
-                  },
-                ),
+                CustomTextField(controller: _phoneCtrl, label: 'Phone Number', hint: '+237 6XX XXX XXX', prefixIcon: Icons.phone_outlined),
                 const SizedBox(height: 16),
-                CustomTextField(
-                  controller: _confirmPassCtrl,
-                  label: 'Confirm Password',
-                  hint: '••••••••',
-                  obscureText: _obscureConfirm,
-                  prefixIcon: Icons.lock_outline,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirm
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AppTheme.textMid,
-                    ),
-                    onPressed: () =>
-                        setState(() => _obscureConfirm = !_obscureConfirm),
-                  ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Please confirm your password';
-                    if (v != _passCtrl.text) return 'Passwords do not match';
-                    return null;
-                  },
-                ),
+                CustomTextField(controller: _passCtrl, label: 'Password', hint: 'Min. 6 characters', obscureText: true, prefixIcon: Icons.lock_outline),
                 const SizedBox(height: 32),
-
-                PrimaryButton(
-                  label: 'Create Account',
-                  loading: _loading,
-                  onPressed: _signUp,
-                ),
+                PrimaryButton(label: 'Create Account', loading: _loading, onPressed: _signUp),
                 const SizedBox(height: 24),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Already have an account? ',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                    const Text("Already have an account? "),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Text(
-                        'Sign In',
-                        style: TextStyle(
-                          color: AppTheme.accentAlt,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
+                      child: const Text('Sign In', style: TextStyle(color: AppTheme.accentAlt, fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),

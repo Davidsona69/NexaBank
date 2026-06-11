@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 
 class CustomTextField extends StatelessWidget {
-  final TextEditingController controller;
+  final TextEditingController? controller;
   final String label;
   final String? hint;
   final bool obscureText;
@@ -15,7 +15,7 @@ class CustomTextField extends StatelessWidget {
 
   const CustomTextField({
     super.key,
-    required this.controller,
+    this.controller,
     required this.label,
     this.hint,
     this.obscureText = false,
@@ -48,7 +48,7 @@ class CustomTextField extends StatelessWidget {
           validator: validator,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: AppTheme.textMid),
+            hintStyle: const TextStyle(color: AppTheme.textMid, fontSize: 14),
             prefixIcon: prefixIcon != null
                 ? Icon(prefixIcon, color: AppTheme.textMid, size: 20)
                 : null,
